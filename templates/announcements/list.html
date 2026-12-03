@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}All offers{% endblock %}
+{% block content %}
+<section class="bg-gradient-to-r from-brand-700 to-purple-600 text-white">
+  <div class="max-w-6xl mx-auto px-4 py-10">
+    <h1 class="text-3xl font-extrabold">All announcements</h1>
+    <form method="get" class="mt-5 flex bg-white rounded-full p-1.5 max-w-xl shadow-lg">
+      {% if selected %}<input type="hidden" name="category" value="{{ selected }}">{% endif %}
+      <input type="text" name="q" value="{{ q }}" placeholder="Search..."
+             class="flex-1 px-5 text-slate-800 bg-transparent outline-none">
+      <button class="bg-brand-600 hover:bg-brand-700 text-white font-semibold px-6 py-2.5 rounded-full">Search</button>
+    </form>
+  </div>
+</section>
+
+<div class="max-w-6xl mx-auto px-4 mt-8">
+  <div class="flex flex-wrap gap-2 mb-8">
+    <a href="{% url 'list' %}{% if q %}?q={{ q }}{% endif %}"
+       class="px-4 py-2 rounded-full text-sm font-semibold border {% if not selected %}bg-brand-600 text-white border-brand-600{% else %}bg-white text-slate-600 border-slate-200 hover:border-brand-500{% endif %}">
+      All
+    </a>
+    {% for c in categories %}
+      <a href="?category={{ c.id }}{% if q %}&q={{ q }}{% endif %}"
+         class="px-4 py-2 rounded-full text-sm font-semibold border {% if selected == c.id|stringformat:'s' %}bg-brand-600 text-white border-brand-600{% else %}bg-white text-slate-600 border-slate-200 hover:border-brand-500{% endif %}">
+        {{ c.name }}
+      </a>
+    {% endfor %}
+  </div>
+
+  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {% for item in announcements %}{% include "announcements/_card.html" %}
+    {% empty %}
+      <div class="col-span-full text-center py-20 bg-white rounded-2xl border border-dashed border-slate-300">
+        <p class="text-5xl mb-3">🔍</p>
+        <p class="font-semibold">No results found</p>
+        <p class="text-sm text-slate-500">Try another keyword or category.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
